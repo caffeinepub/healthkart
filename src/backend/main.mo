@@ -1,13 +1,16 @@
-import Map "mo:core/Map";
 import Iter "mo:core/Iter";
-import Runtime "mo:core/Runtime";
-import Time "mo:core/Time";
-import Order "mo:core/Order";
-import OutCall "http-outcalls/outcall";
+import Map "mo:core/Map";
 import Blob "mo:core/Blob";
+import Runtime "mo:core/Runtime";
+import OutCall "http-outcalls/outcall";
+import Time "mo:core/Time";
 import Nat "mo:core/Nat";
+import Order "mo:core/Order";
+import MixinStorage "blob-storage/Mixin";
 
 actor {
+  include MixinStorage();
+
   type ContactSubmission = {
     id : Nat;
     name : Text;
@@ -74,7 +77,7 @@ actor {
   let contactSubmissions = Map.empty<Nat, ContactSubmission>();
   let articles = Map.empty<Nat, Article>();
 
-  let projectZips = Map.empty<Text, Blob>();
+  var projectZips = Map.empty<Text, Blob.Blob>();
 
   var nextContactId = 1;
   var nextArticleId = 1;
@@ -155,12 +158,12 @@ actor {
       supportedPlatforms = [
         "Netlify",
         "Vercel",
-        "Standard Web Servers"
+        "Standard Web Servers",
       ];
       configurationFiles = [
         "netlify.toml",
         "vercel.json",
-        "build scripts"
+        "build scripts",
       ];
     };
   };
@@ -174,9 +177,8 @@ actor {
     let requestBody = "{ \"name\": \"" # name # "\", \"email\": \"" # email # "\", \"phone\": \"" # phone # "\", \"zipCode\": \"" # zipCode # "\", \"topicOfInterest\": \"" # topic # "\" }";
 
     lastSheetsSubmissionRequest := ?requestBody;
-    let extraHeaders = [ { name = "Content-Type"; value = "application/json" } ];
 
-    let response = await OutCall.httpPostRequest(googleSheetsUrl, extraHeaders, requestBody, transform);
+    let response = await OutCall.httpPostRequest(googleSheetsUrl, [ { name = "Content-Type"; value = "application/json" } ], requestBody, transform);
     lastSheetsSubmissionResponse := ?response;
 
     if (response == "Error") {
@@ -184,8 +186,8 @@ actor {
     };
   };
 
-  // Export ZIP functionality
-  public query ({ caller }) func getFullExportZip(projectId : Text) : async Blob {
+  // Export ZIP functionality (KEEP THIS UNTIL VERCEL DEPLOYMENT AND MAIN ZIP REMAIN ACCESSIBLE)
+  public query ({ caller }) func getFullExportZip(projectId : Text) : async Blob.Blob {
     switch (projectZips.get(projectId)) {
       case (?zipBlob) { zipBlob };
       case (null) { Runtime.trap("Project not found: " # projectId) };
@@ -199,7 +201,7 @@ actor {
   };
 
   public type ChunkResponse = {
-    chunkBlob : Blob;
+    chunkBlob : Blob.Blob;
     isLastChunk : Bool;
   };
 
@@ -224,7 +226,7 @@ actor {
     };
   };
 
-  public shared ({ caller }) func addProjectZip(projectId : Text, zipBlob : Blob) : async () {
+  public shared ({ caller }) func addProjectZip(projectId : Text, zipBlob : Blob.Blob) : async () {
     projectZips.add(projectId, zipBlob);
   };
 };

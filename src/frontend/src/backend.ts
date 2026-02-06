@@ -93,14 +93,17 @@ export interface SheetsIntegrationDiagnostics {
     lastSheetsSubmissionResponse?: string;
     lastSheetsSubmissionRequest?: string;
 }
-export interface ChunkResponse {
-    isLastChunk: boolean;
-    chunkBlob: Uint8Array;
+export interface _CaffeineStorageRefillResult {
+    success?: boolean;
+    topped_up_amount?: bigint;
 }
-export interface ChunkRequest {
-    currentChunk: bigint;
-    projectId: string;
-    chunkSize: bigint;
+export interface Article {
+    id: bigint;
+    title: string;
+    content: string;
+    author: string;
+    publicationDate: Time;
+    category: string;
 }
 export interface TransformationOutput {
     status: bigint;
@@ -117,17 +120,35 @@ export interface ContactSubmission {
     submissionTime: Time;
     phone: string;
 }
+export interface _CaffeineStorageRefillInformation {
+    proposed_top_up_amount?: bigint;
+}
+export interface _CaffeineStorageCreateCertificateResult {
+    method: string;
+    blob_hash: string;
+}
+export interface http_header {
+    value: string;
+    name: string;
+}
+export interface http_request_result {
+    status: bigint;
+    body: Uint8Array;
+    headers: Array<http_header>;
+}
+export type Blob = Uint8Array;
 export interface TransformationInput {
     context: Uint8Array;
     response: http_request_result;
 }
-export interface Article {
-    id: bigint;
-    title: string;
-    content: string;
-    author: string;
-    publicationDate: Time;
-    category: string;
+export interface ChunkRequest {
+    currentChunk: bigint;
+    projectId: string;
+    chunkSize: bigint;
+}
+export interface ChunkResponse {
+    isLastChunk: boolean;
+    chunkBlob: Blob;
 }
 export interface StaticInfo {
     missionStatement: string;
@@ -144,23 +165,20 @@ export interface ExportInfo {
     configurationFiles: Array<string>;
     supportedPlatforms: Array<string>;
 }
-export interface http_header {
-    value: string;
-    name: string;
-}
-export interface http_request_result {
-    status: bigint;
-    body: Uint8Array;
-    headers: Array<http_header>;
-}
 export interface backendInterface {
+    _caffeineStorageBlobIsLive(hash: Uint8Array): Promise<boolean>;
+    _caffeineStorageBlobsToDelete(): Promise<Array<Uint8Array>>;
+    _caffeineStorageConfirmBlobDeletion(blobs: Array<Uint8Array>): Promise<void>;
+    _caffeineStorageCreateCertificate(blobHash: string): Promise<_CaffeineStorageCreateCertificateResult>;
+    _caffeineStorageRefillCashier(refillInformation: _CaffeineStorageRefillInformation | null): Promise<_CaffeineStorageRefillResult>;
+    _caffeineStorageUpdateGatewayPrincipals(): Promise<void>;
     addArticle(title: string, content: string, author: string, category: string): Promise<bigint>;
-    addProjectZip(projectId: string, zipBlob: Uint8Array): Promise<void>;
+    addProjectZip(projectId: string, zipBlob: Blob): Promise<void>;
     getAllArticles(): Promise<Array<Article>>;
     getAllContactSubmissions(): Promise<Array<ContactSubmission>>;
     getArticleById(id: bigint): Promise<Article>;
     getExportInfo(): Promise<ExportInfo>;
-    getFullExportZip(projectId: string): Promise<Uint8Array>;
+    getFullExportZip(projectId: string): Promise<Blob>;
     getSheetsIntegrationDiagnostics(): Promise<SheetsIntegrationDiagnostics>;
     getStaticInfo(): Promise<StaticInfo>;
     requestNextChunkBlobs(request: ChunkRequest): Promise<ChunkResponse>;
@@ -169,9 +187,93 @@ export interface backendInterface {
     submitToGoogleSheets(name: string, email: string, phone: string, zipCode: string, topicOfInterest: string | null): Promise<void>;
     transform(input: TransformationInput): Promise<TransformationOutput>;
 }
-import type { SheetsIntegrationDiagnostics as _SheetsIntegrationDiagnostics } from "./declarations/backend.did.d.ts";
+import type { SheetsIntegrationDiagnostics as _SheetsIntegrationDiagnostics, _CaffeineStorageRefillInformation as __CaffeineStorageRefillInformation, _CaffeineStorageRefillResult as __CaffeineStorageRefillResult } from "./declarations/backend.did.d.ts";
 export class Backend implements backendInterface {
     constructor(private actor: ActorSubclass<_SERVICE>, private _uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, private _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, private processError?: (error: unknown) => never){}
+    async _caffeineStorageBlobIsLive(arg0: Uint8Array): Promise<boolean> {
+        if (this.processError) {
+            try {
+                const result = await this.actor._caffeineStorageBlobIsLive(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor._caffeineStorageBlobIsLive(arg0);
+            return result;
+        }
+    }
+    async _caffeineStorageBlobsToDelete(): Promise<Array<Uint8Array>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor._caffeineStorageBlobsToDelete();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor._caffeineStorageBlobsToDelete();
+            return result;
+        }
+    }
+    async _caffeineStorageConfirmBlobDeletion(arg0: Array<Uint8Array>): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor._caffeineStorageConfirmBlobDeletion(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor._caffeineStorageConfirmBlobDeletion(arg0);
+            return result;
+        }
+    }
+    async _caffeineStorageCreateCertificate(arg0: string): Promise<_CaffeineStorageCreateCertificateResult> {
+        if (this.processError) {
+            try {
+                const result = await this.actor._caffeineStorageCreateCertificate(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor._caffeineStorageCreateCertificate(arg0);
+            return result;
+        }
+    }
+    async _caffeineStorageRefillCashier(arg0: _CaffeineStorageRefillInformation | null): Promise<_CaffeineStorageRefillResult> {
+        if (this.processError) {
+            try {
+                const result = await this.actor._caffeineStorageRefillCashier(to_candid_opt_n1(this._uploadFile, this._downloadFile, arg0));
+                return from_candid__CaffeineStorageRefillResult_n4(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor._caffeineStorageRefillCashier(to_candid_opt_n1(this._uploadFile, this._downloadFile, arg0));
+            return from_candid__CaffeineStorageRefillResult_n4(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async _caffeineStorageUpdateGatewayPrincipals(): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor._caffeineStorageUpdateGatewayPrincipals();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor._caffeineStorageUpdateGatewayPrincipals();
+            return result;
+        }
+    }
     async addArticle(arg0: string, arg1: string, arg2: string, arg3: string): Promise<bigint> {
         if (this.processError) {
             try {
@@ -186,7 +288,7 @@ export class Backend implements backendInterface {
             return result;
         }
     }
-    async addProjectZip(arg0: string, arg1: Uint8Array): Promise<void> {
+    async addProjectZip(arg0: string, arg1: Blob): Promise<void> {
         if (this.processError) {
             try {
                 const result = await this.actor.addProjectZip(arg0, arg1);
@@ -256,7 +358,7 @@ export class Backend implements backendInterface {
             return result;
         }
     }
-    async getFullExportZip(arg0: string): Promise<Uint8Array> {
+    async getFullExportZip(arg0: string): Promise<Blob> {
         if (this.processError) {
             try {
                 const result = await this.actor.getFullExportZip(arg0);
@@ -274,14 +376,14 @@ export class Backend implements backendInterface {
         if (this.processError) {
             try {
                 const result = await this.actor.getSheetsIntegrationDiagnostics();
-                return from_candid_SheetsIntegrationDiagnostics_n1(this._uploadFile, this._downloadFile, result);
+                return from_candid_SheetsIntegrationDiagnostics_n8(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getSheetsIntegrationDiagnostics();
-            return from_candid_SheetsIntegrationDiagnostics_n1(this._uploadFile, this._downloadFile, result);
+            return from_candid_SheetsIntegrationDiagnostics_n8(this._uploadFile, this._downloadFile, result);
         }
     }
     async getStaticInfo(): Promise<StaticInfo> {
@@ -343,14 +445,14 @@ export class Backend implements backendInterface {
     async submitToGoogleSheets(arg0: string, arg1: string, arg2: string, arg3: string, arg4: string | null): Promise<void> {
         if (this.processError) {
             try {
-                const result = await this.actor.submitToGoogleSheets(arg0, arg1, arg2, arg3, to_candid_opt_n4(this._uploadFile, this._downloadFile, arg4));
+                const result = await this.actor.submitToGoogleSheets(arg0, arg1, arg2, arg3, to_candid_opt_n11(this._uploadFile, this._downloadFile, arg4));
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.submitToGoogleSheets(arg0, arg1, arg2, arg3, to_candid_opt_n4(this._uploadFile, this._downloadFile, arg4));
+            const result = await this.actor.submitToGoogleSheets(arg0, arg1, arg2, arg3, to_candid_opt_n11(this._uploadFile, this._downloadFile, arg4));
             return result;
         }
     }
@@ -369,13 +471,34 @@ export class Backend implements backendInterface {
         }
     }
 }
-function from_candid_SheetsIntegrationDiagnostics_n1(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _SheetsIntegrationDiagnostics): SheetsIntegrationDiagnostics {
-    return from_candid_record_n2(_uploadFile, _downloadFile, value);
+function from_candid_SheetsIntegrationDiagnostics_n8(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _SheetsIntegrationDiagnostics): SheetsIntegrationDiagnostics {
+    return from_candid_record_n9(_uploadFile, _downloadFile, value);
 }
-function from_candid_opt_n3(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [string]): string | null {
+function from_candid__CaffeineStorageRefillResult_n4(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: __CaffeineStorageRefillResult): _CaffeineStorageRefillResult {
+    return from_candid_record_n5(_uploadFile, _downloadFile, value);
+}
+function from_candid_opt_n10(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [string]): string | null {
     return value.length === 0 ? null : value[0];
 }
-function from_candid_record_n2(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_opt_n6(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [boolean]): boolean | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_opt_n7(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [bigint]): bigint | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_record_n5(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    success: [] | [boolean];
+    topped_up_amount: [] | [bigint];
+}): {
+    success?: boolean;
+    topped_up_amount?: bigint;
+} {
+    return {
+        success: record_opt_to_undefined(from_candid_opt_n6(_uploadFile, _downloadFile, value.success)),
+        topped_up_amount: record_opt_to_undefined(from_candid_opt_n7(_uploadFile, _downloadFile, value.topped_up_amount))
+    };
+}
+function from_candid_record_n9(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     lastSheetsSubmissionResponse: [] | [string];
     lastSheetsSubmissionRequest: [] | [string];
 }): {
@@ -383,12 +506,27 @@ function from_candid_record_n2(_uploadFile: (file: ExternalBlob) => Promise<Uint
     lastSheetsSubmissionRequest?: string;
 } {
     return {
-        lastSheetsSubmissionResponse: record_opt_to_undefined(from_candid_opt_n3(_uploadFile, _downloadFile, value.lastSheetsSubmissionResponse)),
-        lastSheetsSubmissionRequest: record_opt_to_undefined(from_candid_opt_n3(_uploadFile, _downloadFile, value.lastSheetsSubmissionRequest))
+        lastSheetsSubmissionResponse: record_opt_to_undefined(from_candid_opt_n10(_uploadFile, _downloadFile, value.lastSheetsSubmissionResponse)),
+        lastSheetsSubmissionRequest: record_opt_to_undefined(from_candid_opt_n10(_uploadFile, _downloadFile, value.lastSheetsSubmissionRequest))
     };
 }
-function to_candid_opt_n4(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: string | null): [] | [string] {
+function to_candid__CaffeineStorageRefillInformation_n2(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _CaffeineStorageRefillInformation): __CaffeineStorageRefillInformation {
+    return to_candid_record_n3(_uploadFile, _downloadFile, value);
+}
+function to_candid_opt_n1(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _CaffeineStorageRefillInformation | null): [] | [__CaffeineStorageRefillInformation] {
+    return value === null ? candid_none() : candid_some(to_candid__CaffeineStorageRefillInformation_n2(_uploadFile, _downloadFile, value));
+}
+function to_candid_opt_n11(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: string | null): [] | [string] {
     return value === null ? candid_none() : candid_some(value);
+}
+function to_candid_record_n3(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    proposed_top_up_amount?: bigint;
+}): {
+    proposed_top_up_amount: [] | [bigint];
+} {
+    return {
+        proposed_top_up_amount: value.proposed_top_up_amount ? candid_some(value.proposed_top_up_amount) : candid_none()
+    };
 }
 export interface CreateActorOptions {
     agent?: Agent;

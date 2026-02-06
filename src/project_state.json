@@ -1,9 +1,10 @@
 {
   "schemaVersion": "1.0.0",
-  "projectStateVersion": 9,
-  "summary": "Website project named Healthkart; user wants site name to match the domain and requests a single-button download of all project files.",
+  "projectStateVersion": 11,
+  "summary": "Website project named Healthkart; user wants site name to match the domain and requests a single-button download of all project files, and agreed to enable an automated build/deploy step to upload the project ZIP to the backend so export works.",
   "architectural_notes": [
-    "Site/website name should remain \"Healthkart\" to match the domain healthkart."
+    "Site/website name should remain \"Healthkart\" to match the domain healthkart.",
+    "Export requires the backend to have a seeded project ZIP (e.g., via addProjectZip(projectId, zipBlob)); automate ZIP packaging/upload during deployment to avoid 'Export not available'."
   ],
   "known_issues": [
     "Form submissions are not being received/recorded in the connected sheet (form-to-sheet integration may be failing).",
@@ -58,6 +59,14 @@
         "REQ-10"
       ],
       "version": 1
+    },
+    {
+      "id": "feature-add-a-deployment-time-automation-step-that-packages-the-full-project-source-into-a-zip-and-uploads-it-to-the-backend-by-calling-addprojectzip-with-projectid-healthkart-main-so-the-export-page-can-download-the-zip-without-any-manual-seeding",
+      "title": "Add a deployment-time automation step that packages the full project source into a ZIP and uploads it to the backend by calling `addProjectZip` with `projectId = \"healthkart-main\"`, so the Export page can download the ZIP without any manual seeding.",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "version": 1
     }
   ],
   "new_feature_requests": [
@@ -96,6 +105,20 @@
       "summary": "Implement working backend export ZIP endpoints so the frontend Export page can successfully download all project files as a .zip, instead of trapping with errors like \"Project not found\" or \"Chunking is required\".",
       "reqIds": [
         "REQ-9"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Add an automated build/deploy step that packages the project as a ZIP and uploads it to the backend (via addProjectZip) so the Export button works without manual ZIP seeding.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "Persist uploaded project ZIP data across canister upgrades so that once the ZIP is seeded, it remains available after subsequent deployments/upgrades.",
+      "reqIds": [
+        "REQ-12"
       ],
       "status": "pending"
     }

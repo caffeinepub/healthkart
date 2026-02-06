@@ -8,6 +8,18 @@
 
 import { IDL } from '@icp-sdk/core/candid';
 
+export const _CaffeineStorageCreateCertificateResult = IDL.Record({
+  'method' : IDL.Text,
+  'blob_hash' : IDL.Text,
+});
+export const _CaffeineStorageRefillInformation = IDL.Record({
+  'proposed_top_up_amount' : IDL.Opt(IDL.Nat),
+});
+export const _CaffeineStorageRefillResult = IDL.Record({
+  'success' : IDL.Opt(IDL.Bool),
+  'topped_up_amount' : IDL.Opt(IDL.Nat),
+});
+export const Blob = IDL.Vec(IDL.Nat8);
 export const Time = IDL.Int;
 export const Article = IDL.Record({
   'id' : IDL.Nat,
@@ -52,7 +64,7 @@ export const ChunkRequest = IDL.Record({
 });
 export const ChunkResponse = IDL.Record({
   'isLastChunk' : IDL.Bool,
-  'chunkBlob' : IDL.Vec(IDL.Nat8),
+  'chunkBlob' : Blob,
 });
 export const http_header = IDL.Record({
   'value' : IDL.Text,
@@ -74,12 +86,38 @@ export const TransformationOutput = IDL.Record({
 });
 
 export const idlService = IDL.Service({
+  '_caffeineStorageBlobIsLive' : IDL.Func(
+      [IDL.Vec(IDL.Nat8)],
+      [IDL.Bool],
+      ['query'],
+    ),
+  '_caffeineStorageBlobsToDelete' : IDL.Func(
+      [],
+      [IDL.Vec(IDL.Vec(IDL.Nat8))],
+      ['query'],
+    ),
+  '_caffeineStorageConfirmBlobDeletion' : IDL.Func(
+      [IDL.Vec(IDL.Vec(IDL.Nat8))],
+      [],
+      [],
+    ),
+  '_caffeineStorageCreateCertificate' : IDL.Func(
+      [IDL.Text],
+      [_CaffeineStorageCreateCertificateResult],
+      [],
+    ),
+  '_caffeineStorageRefillCashier' : IDL.Func(
+      [IDL.Opt(_CaffeineStorageRefillInformation)],
+      [_CaffeineStorageRefillResult],
+      [],
+    ),
+  '_caffeineStorageUpdateGatewayPrincipals' : IDL.Func([], [], []),
   'addArticle' : IDL.Func(
       [IDL.Text, IDL.Text, IDL.Text, IDL.Text],
       [IDL.Nat],
       [],
     ),
-  'addProjectZip' : IDL.Func([IDL.Text, IDL.Vec(IDL.Nat8)], [], []),
+  'addProjectZip' : IDL.Func([IDL.Text, Blob], [], []),
   'getAllArticles' : IDL.Func([], [IDL.Vec(Article)], ['query']),
   'getAllContactSubmissions' : IDL.Func(
       [],
@@ -88,7 +126,7 @@ export const idlService = IDL.Service({
     ),
   'getArticleById' : IDL.Func([IDL.Nat], [Article], ['query']),
   'getExportInfo' : IDL.Func([], [ExportInfo], ['query']),
-  'getFullExportZip' : IDL.Func([IDL.Text], [IDL.Vec(IDL.Nat8)], ['query']),
+  'getFullExportZip' : IDL.Func([IDL.Text], [Blob], ['query']),
   'getSheetsIntegrationDiagnostics' : IDL.Func(
       [],
       [SheetsIntegrationDiagnostics],
@@ -121,6 +159,18 @@ export const idlService = IDL.Service({
 export const idlInitArgs = [];
 
 export const idlFactory = ({ IDL }) => {
+  const _CaffeineStorageCreateCertificateResult = IDL.Record({
+    'method' : IDL.Text,
+    'blob_hash' : IDL.Text,
+  });
+  const _CaffeineStorageRefillInformation = IDL.Record({
+    'proposed_top_up_amount' : IDL.Opt(IDL.Nat),
+  });
+  const _CaffeineStorageRefillResult = IDL.Record({
+    'success' : IDL.Opt(IDL.Bool),
+    'topped_up_amount' : IDL.Opt(IDL.Nat),
+  });
+  const Blob = IDL.Vec(IDL.Nat8);
   const Time = IDL.Int;
   const Article = IDL.Record({
     'id' : IDL.Nat,
@@ -165,7 +215,7 @@ export const idlFactory = ({ IDL }) => {
   });
   const ChunkResponse = IDL.Record({
     'isLastChunk' : IDL.Bool,
-    'chunkBlob' : IDL.Vec(IDL.Nat8),
+    'chunkBlob' : Blob,
   });
   const http_header = IDL.Record({ 'value' : IDL.Text, 'name' : IDL.Text });
   const http_request_result = IDL.Record({
@@ -184,12 +234,38 @@ export const idlFactory = ({ IDL }) => {
   });
   
   return IDL.Service({
+    '_caffeineStorageBlobIsLive' : IDL.Func(
+        [IDL.Vec(IDL.Nat8)],
+        [IDL.Bool],
+        ['query'],
+      ),
+    '_caffeineStorageBlobsToDelete' : IDL.Func(
+        [],
+        [IDL.Vec(IDL.Vec(IDL.Nat8))],
+        ['query'],
+      ),
+    '_caffeineStorageConfirmBlobDeletion' : IDL.Func(
+        [IDL.Vec(IDL.Vec(IDL.Nat8))],
+        [],
+        [],
+      ),
+    '_caffeineStorageCreateCertificate' : IDL.Func(
+        [IDL.Text],
+        [_CaffeineStorageCreateCertificateResult],
+        [],
+      ),
+    '_caffeineStorageRefillCashier' : IDL.Func(
+        [IDL.Opt(_CaffeineStorageRefillInformation)],
+        [_CaffeineStorageRefillResult],
+        [],
+      ),
+    '_caffeineStorageUpdateGatewayPrincipals' : IDL.Func([], [], []),
     'addArticle' : IDL.Func(
         [IDL.Text, IDL.Text, IDL.Text, IDL.Text],
         [IDL.Nat],
         [],
       ),
-    'addProjectZip' : IDL.Func([IDL.Text, IDL.Vec(IDL.Nat8)], [], []),
+    'addProjectZip' : IDL.Func([IDL.Text, Blob], [], []),
     'getAllArticles' : IDL.Func([], [IDL.Vec(Article)], ['query']),
     'getAllContactSubmissions' : IDL.Func(
         [],
@@ -198,7 +274,7 @@ export const idlFactory = ({ IDL }) => {
       ),
     'getArticleById' : IDL.Func([IDL.Nat], [Article], ['query']),
     'getExportInfo' : IDL.Func([], [ExportInfo], ['query']),
-    'getFullExportZip' : IDL.Func([IDL.Text], [IDL.Vec(IDL.Nat8)], ['query']),
+    'getFullExportZip' : IDL.Func([IDL.Text], [Blob], ['query']),
     'getSheetsIntegrationDiagnostics' : IDL.Func(
         [],
         [SheetsIntegrationDiagnostics],

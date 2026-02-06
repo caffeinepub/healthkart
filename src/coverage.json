@@ -1,7 +1,7 @@
 {
   "kind": "coverage_report",
   "version": "1.0",
-  "generatedAt": "2026-02-06T18:58:50.338Z",
+  "generatedAt": "2026-02-06T19:09:45.276Z",
   "sources": {
     "buildRequest": true,
     "implementationPlan": true
@@ -11,21 +11,26 @@
     "implemented": 1,
     "items": [
       {
-        "id": "REQ-10",
-        "summary": "Update the frontend export download UX to correctly handle backend export responses and display clear English error messages only when export truly cannot be downloaded.",
+        "id": "REQ-11",
+        "summary": "Add a deployment-time automation step that packages the full project source into a ZIP and uploads it to the backend by calling `addProjectZip` with `projectId = \"healthkart-main\"`, so the Export page can download the ZIP without any manual seeding.",
         "status": "implemented",
         "plannedFiles": [
-          "frontend/src/lib/projectExportDownload.ts",
-          "frontend/src/pages/ExportPage.tsx"
+          "frontend/scripts/seedProjectExportZip.ts",
+          "frontend/scripts/projectZip.ts",
+          "frontend/package.json",
+          "frontend/README.md",
+          "frontend/src/lib/projectExportDownload.ts"
         ],
         "matchedFiles": [
-          "frontend/src/lib/projectExportDownload.ts",
-          "frontend/src/pages/ExportPage.tsx"
+          "frontend/scripts/seedProjectExportZip.ts",
+          "frontend/scripts/projectZip.ts",
+          "frontend/README.md",
+          "frontend/src/lib/projectExportDownload.ts"
         ]
       },
       {
-        "id": "REQ-9",
-        "summary": "Implement working backend export ZIP endpoints so the frontend Export page can successfully download all project files as a .zip, instead of trapping with errors like \"Project not found\" or \"Chunking is required\".",
+        "id": "REQ-12",
+        "summary": "Persist uploaded project ZIP data across canister upgrades so that once the ZIP is seeded, it remains available after subsequent deployments/upgrades.",
         "status": "unknown",
         "plannedFiles": [],
         "matchedFiles": []
@@ -33,17 +38,22 @@
     ]
   },
   "changedFiles": [
+    "backend/blob-storage/Mixin.mo",
+    "backend/blob-storage/Storage.mo",
     "backend/main.mo",
     "build-request.json",
+    "caffeine.lock.json",
     "feature_evidence.json",
     "frontend-file-summaries.txt",
     "frontend-implementation-plan.json",
+    "frontend/README.md",
+    "frontend/scripts/projectZip.ts",
+    "frontend/scripts/seedProjectExportZip.ts",
     "frontend/src/backend.d.ts",
     "frontend/src/backend.ts",
     "frontend/src/declarations/backend.did.d.ts",
     "frontend/src/declarations/backend.did.js",
     "frontend/src/lib/projectExportDownload.ts",
-    "frontend/src/pages/ExportPage.tsx",
     "project_state.json",
     "scratch/component-selection.json",
     "spec.md",

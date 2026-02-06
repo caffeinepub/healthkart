@@ -18,15 +18,13 @@ export interface Article {
   'publicationDate' : Time,
   'category' : string,
 }
+export type Blob = Uint8Array;
 export interface ChunkRequest {
   'currentChunk' : bigint,
   'projectId' : string,
   'chunkSize' : bigint,
 }
-export interface ChunkResponse {
-  'isLastChunk' : boolean,
-  'chunkBlob' : Uint8Array,
-}
+export interface ChunkResponse { 'isLastChunk' : boolean, 'chunkBlob' : Blob }
 export interface ContactSubmission {
   'id' : bigint,
   'name' : string,
@@ -65,6 +63,17 @@ export interface TransformationOutput {
   'body' : Uint8Array,
   'headers' : Array<http_header>,
 }
+export interface _CaffeineStorageCreateCertificateResult {
+  'method' : string,
+  'blob_hash' : string,
+}
+export interface _CaffeineStorageRefillInformation {
+  'proposed_top_up_amount' : [] | [bigint],
+}
+export interface _CaffeineStorageRefillResult {
+  'success' : [] | [boolean],
+  'topped_up_amount' : [] | [bigint],
+}
 export interface http_header { 'value' : string, 'name' : string }
 export interface http_request_result {
   'status' : bigint,
@@ -72,13 +81,28 @@ export interface http_request_result {
   'headers' : Array<http_header>,
 }
 export interface _SERVICE {
+  '_caffeineStorageBlobIsLive' : ActorMethod<[Uint8Array], boolean>,
+  '_caffeineStorageBlobsToDelete' : ActorMethod<[], Array<Uint8Array>>,
+  '_caffeineStorageConfirmBlobDeletion' : ActorMethod<
+    [Array<Uint8Array>],
+    undefined
+  >,
+  '_caffeineStorageCreateCertificate' : ActorMethod<
+    [string],
+    _CaffeineStorageCreateCertificateResult
+  >,
+  '_caffeineStorageRefillCashier' : ActorMethod<
+    [[] | [_CaffeineStorageRefillInformation]],
+    _CaffeineStorageRefillResult
+  >,
+  '_caffeineStorageUpdateGatewayPrincipals' : ActorMethod<[], undefined>,
   'addArticle' : ActorMethod<[string, string, string, string], bigint>,
-  'addProjectZip' : ActorMethod<[string, Uint8Array], undefined>,
+  'addProjectZip' : ActorMethod<[string, Blob], undefined>,
   'getAllArticles' : ActorMethod<[], Array<Article>>,
   'getAllContactSubmissions' : ActorMethod<[], Array<ContactSubmission>>,
   'getArticleById' : ActorMethod<[bigint], Article>,
   'getExportInfo' : ActorMethod<[], ExportInfo>,
-  'getFullExportZip' : ActorMethod<[string], Uint8Array>,
+  'getFullExportZip' : ActorMethod<[string], Blob>,
   'getSheetsIntegrationDiagnostics' : ActorMethod<
     [],
     SheetsIntegrationDiagnostics

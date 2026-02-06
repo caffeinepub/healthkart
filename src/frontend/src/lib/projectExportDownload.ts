@@ -49,7 +49,7 @@ export async function downloadProjectZip(actor: backendInterface, projectId: str
             : String(chunkError);
           
           if (errorMessage.includes('not found') || errorMessage.includes('bug')) {
-            throw new Error('Export is not available. The project files have not been uploaded to the backend yet.');
+            throw new Error('Export is not available. The project files are still being prepared after deployment. Please wait a moment and try again.');
           }
           
           throw new Error(`Failed to download project chunk ${currentChunk}: ${errorMessage}`);
@@ -103,7 +103,7 @@ export async function downloadProjectZip(actor: backendInterface, projectId: str
     // Handle non-Error throws (e.g., raw strings or objects)
     const errorString = String(error);
     if (errorString.includes('not found')) {
-      throw new Error('Export is not available. The project files have not been uploaded to the backend yet.');
+      throw new Error('Export is not available. The project files are still being prepared after deployment. Please wait a moment and try again.');
     }
     
     throw new Error('Failed to download project files. Please try again or contact support.');

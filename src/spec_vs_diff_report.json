@@ -1,41 +1,51 @@
 {
   "kind": "spec_vs_diff_report",
   "version": "1.0",
-  "generatedAt": "2026-02-06T18:58:50.335Z",
-  "summary": "Frontend export download flow and Export page UX were updated to attempt single-call ZIP download and fall back to chunked download with clearer English errors and a downloading state. However, the diff does not show the required backend ZIP export endpoints being implemented or fixed; backend/main.mo changes shown are largely unrelated (e.g., Google Sheets diagnostics state) and the export endpoint behavior cannot be verified from the truncated diff.",
+  "generatedAt": "2026-02-06T19:09:45.273Z",
+  "summary": "Diff adds Node/TS scripts to create a ZIP of the repo and seed it into the backend canister, and includes some frontend export-download helper changes. However, the diff does not show a deployment-time automation hook to run the seeding step, and the backend change shown does not demonstrate stable persistence of uploaded ZIPs across upgrades.",
   "missing_requirements": [
     {
-      "id": "REQ-9",
-      "requirement": "Implement working backend export ZIP endpoints so the frontend Export page can successfully download all project files as a .zip, including deterministic chunking and no traps in getFullExportZip() / requestNextChunkBlobs() during normal operation.",
-      "reason": "The provided backend/main.mo diff content is truncated and does not include any implementation or fixes for getFullExportZip() or requestNextChunkBlobs(); there is no visible evidence that traps were removed, that a ZIP is generated/returned, or that deterministic chunking over the same ZIP is implemented.",
+      "id": "REQ-11",
+      "requirement": "Add a deployment-time automation step that packages the full project source into a ZIP and uploads it to the backend by calling addProjectZip with projectId = \"healthkart-main\" (idempotent).",
+      "reason": "While seeding scripts were added, the diff does not show any deployment/build pipeline integration (e.g., dfx deploy hook, CI step, package.json script invoked on deploy) that runs them automatically at deployment time. Without such wiring, seeding still appears to require a manual script run and may not satisfy 'after a fresh deploy' AC.",
       "evidence": [
-        "backend/main.mo (truncated; no getFullExportZip/requestNextChunkBlobs shown)"
+        "frontend/scripts/seedProjectExportZip.ts",
+        "frontend/scripts/projectZip.ts"
+      ]
+    },
+    {
+      "id": "REQ-12",
+      "requirement": "Persist uploaded project ZIP data across canister upgrades so that once the ZIP is seeded, it remains available after subsequent deployments/upgrades.",
+      "reason": "backend/main.mo shows an in-memory variable `var projectZips = Map.empty<Text, Blob.Blob>();` but the diff summary does not show use of `stable` variables or `preupgrade`/`postupgrade` logic to persist/restore this data across upgrades.",
+      "evidence": [
+        "backend/main.mo"
       ]
     }
   ],
   "hallucinated_features": [
     {
-      "description": "Added/updated Google Sheets integration diagnostics state and endpoint (getSheetsIntegrationDiagnostics, lastSheetsSubmissionResponse/Request).",
-      "reason": "The BuildRequest explicitly states a non-goal: do not change Google Sheets/contact submission behavior as part of this export fix. The diff shows new diagnostics fields and a query method related to Sheets integration, which is outside REQ-9/REQ-10.",
+      "description": "Frontend download helper updated to implement/fallback to chunked download and new/changed user-facing error messaging.",
+      "reason": "REQ-11 and REQ-12 only request deployment-time seeding and backend persistence across upgrades; they do not request changes to the frontend download implementation.",
       "evidence": [
-        "backend/main.mo (shows lastSheetsSubmissionResponse/lastSheetsSubmissionRequest and getSheetsIntegrationDiagnostics())",
-        "frontend-file-summaries.txt (mentions new hook for retrieving Sheets integration diagnostics)"
+        "frontend/src/lib/projectExportDownload.ts"
       ]
     },
     {
-      "description": "Updated project metadata/state tracking (project_state.json) unrelated to implementing backend endpoints or frontend export UX behavior.",
-      "reason": "Not requested by REQ-9/REQ-10; appears to be internal bookkeeping rather than required export functionality.",
+      "description": "Added a frontend README document.",
+      "reason": "Not requested by REQ-11/REQ-12.",
       "evidence": [
-        "project_state.json"
+        "frontend/README.md"
       ]
     }
   ],
-  "confidence": 0.62,
+  "confidence": 0.72,
   "changed_files": [
     "backend/main.mo",
     "frontend-file-summaries.txt",
+    "frontend/README.md",
+    "frontend/scripts/projectZip.ts",
+    "frontend/scripts/seedProjectExportZip.ts",
     "frontend/src/lib/projectExportDownload.ts",
-    "frontend/src/pages/ExportPage.tsx",
     "project_state.json"
   ]
 }

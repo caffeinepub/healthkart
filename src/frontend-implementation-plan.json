@@ -1,27 +1,41 @@
 {
   "kind": "implementation_plan",
   "version": "1.0",
-  "title": "Fix Export page ZIP download UX (single-call + chunked fallback with clear errors)",
+  "title": "Frontend deployment script to seed backend Export ZIP automatically",
   "requirements": [
     {
-      "id": "REQ-10",
-      "summary": "Update Export page download flow to correctly call backend export methods (including projectId), fall back to chunked mode when needed, and show clear English errors only on genuine failure.",
+      "id": "REQ-11",
+      "summary": "Add a deployment-time seeding script that zips the full project source and uploads it to the backend for projectId \"healthkart-main\" so /export works after fresh deploys without manual steps.",
       "acceptanceCriteria": [
-        "Clicking \"Download All Files (ZIP)\" on the Export page triggers a browser download of a .zip file when the backend export endpoints are functioning",
-        "If single-call ZIP download fails for size/limits, the UI still successfully downloads via chunked mode (using the existing fallback logic)",
-        "If export is genuinely unavailable due to backend failure, the Export page shows an English error message (no raw traps/opaque messages exposed)",
-        "The loading state (\"Preparing Download...\") is shown during download and is cleared on success/failure"
+        "After a fresh deploy, the backend has a ZIP stored for projectId \"healthkart-main\" without any manual steps.",
+        "Clicking \"Download All Files (ZIP)\" on /export successfully downloads a non-empty .zip file on first use (no 'Export is not available...' error).",
+        "The seeding automation is idempotent (re-running it does not break existing exports)."
       ],
       "file_operations": [
         {
-          "path": "frontend/src/lib/projectExportDownload.ts",
-          "operation": "modify",
-          "description": "Update the export downloader to align with the backend interface by requiring a projectId for getFullExportZip(projectId) and requestNextChunkBlobs({ projectId, currentChunk, chunkSize }). Improve error classification so \"size/limits\" failures trigger chunked fallback, while genuine backend failures surface as clear English errors (no raw trap strings). Ensure chunk assembly remains deterministic and that the browser download is triggered with a .zip filename derived from the projectId. Verify the component's usage instructions before implementing."
+          "path": "frontend/scripts/seedProjectExportZip.ts",
+          "operation": "create",
+          "description": "Create a Node.js deployment-time script that (1) packages the full repository source into a ZIP, (2) checks whether a ZIP already exists for projectId \"healthkart-main\" by attempting to read it first, and (3) if missing, calls the backend capability addProjectZip(projectId=\"healthkart-main\", zipBlob=...) to upload it. Ensure idempotency by skipping upload when an existing non-empty ZIP is detected. Use the core-infrastructure component (backend connection configuration) to construct an agent/actor for the backend call; verify the component's usage instructions before implementing."
         },
         {
-          "path": "frontend/src/pages/ExportPage.tsx",
+          "path": "frontend/scripts/projectZip.ts",
+          "operation": "create",
+          "description": "Add ZIP creation utilities used by the seeding script (e.g., selecting repo root, excluding build artifacts like node_modules/dist, and producing a Uint8Array for upload). Keep this capability focused on deterministic, reproducible ZIP output to support idempotent seeding behavior."
+        },
+        {
+          "path": "frontend/package.json",
+          "operation": "create",
+          "description": "Add a frontend-scoped package.json (if one does not already exist) that includes a runnable script (e.g., \"seed:export\") to execute the seeding script during deployment. Include any required Node dependencies for ZIP creation and backend-agent calls, and document the expected environment inputs (e.g., canister/host configuration) via npm script env vars. Use the core-infrastructure component to align with existing backend connection configuration; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/README.md",
+          "operation": "create",
+          "description": "Document how the deployment pipeline should invoke the seeding step (e.g., run seed script after canister deploy), what configuration values are required, and how idempotency is ensured (check-before-upload). Keep all user-facing text in English."
+        },
+        {
+          "path": "frontend/src/lib/projectExportDownload.ts",
           "operation": "modify",
-          "description": "Adjust the Export page UX to supply a valid projectId to the download helper (e.g., via a minimal project ID input and/or reading from the URL query string), and ensure the existing loading state and error banner behave correctly: show \"Preparing Download...\" during the full operation, clear it on success/failure, and display only friendly English error messages when export truly cannot be downloaded. Continue using existing shadcn/ui components (e.g., Button, Alert, and Input if added) without modifying anything under frontend/src/components/ui. Verify the component's usage instructions before implementing."
+          "description": "Refine missing-export error detection/messaging to align with automatic seeding: when the backend indicates no ZIP is available, present a clear English message that the export is still being prepared/seeded after deployment and advise retrying shortly (without changing the Export page UI beyond what is necessary)."
         }
       ]
     }

@@ -11,14 +11,13 @@ export interface SheetsIntegrationDiagnostics {
     lastSheetsSubmissionResponse?: string;
     lastSheetsSubmissionRequest?: string;
 }
-export interface ChunkResponse {
-    isLastChunk: boolean;
-    chunkBlob: Uint8Array;
-}
-export interface ChunkRequest {
-    currentChunk: bigint;
-    projectId: string;
-    chunkSize: bigint;
+export interface Article {
+    id: bigint;
+    title: string;
+    content: string;
+    author: string;
+    publicationDate: Time;
+    category: string;
 }
 export interface TransformationOutput {
     status: bigint;
@@ -35,17 +34,28 @@ export interface ContactSubmission {
     submissionTime: Time;
     phone: string;
 }
+export interface http_header {
+    value: string;
+    name: string;
+}
+export interface http_request_result {
+    status: bigint;
+    body: Uint8Array;
+    headers: Array<http_header>;
+}
+export type Blob = Uint8Array;
 export interface TransformationInput {
     context: Uint8Array;
     response: http_request_result;
 }
-export interface Article {
-    id: bigint;
-    title: string;
-    content: string;
-    author: string;
-    publicationDate: Time;
-    category: string;
+export interface ChunkRequest {
+    currentChunk: bigint;
+    projectId: string;
+    chunkSize: bigint;
+}
+export interface ChunkResponse {
+    isLastChunk: boolean;
+    chunkBlob: Blob;
 }
 export interface StaticInfo {
     missionStatement: string;
@@ -62,23 +72,14 @@ export interface ExportInfo {
     configurationFiles: Array<string>;
     supportedPlatforms: Array<string>;
 }
-export interface http_header {
-    value: string;
-    name: string;
-}
-export interface http_request_result {
-    status: bigint;
-    body: Uint8Array;
-    headers: Array<http_header>;
-}
 export interface backendInterface {
     addArticle(title: string, content: string, author: string, category: string): Promise<bigint>;
-    addProjectZip(projectId: string, zipBlob: Uint8Array): Promise<void>;
+    addProjectZip(projectId: string, zipBlob: Blob): Promise<void>;
     getAllArticles(): Promise<Array<Article>>;
     getAllContactSubmissions(): Promise<Array<ContactSubmission>>;
     getArticleById(id: bigint): Promise<Article>;
     getExportInfo(): Promise<ExportInfo>;
-    getFullExportZip(projectId: string): Promise<Uint8Array>;
+    getFullExportZip(projectId: string): Promise<Blob>;
     getSheetsIntegrationDiagnostics(): Promise<SheetsIntegrationDiagnostics>;
     getStaticInfo(): Promise<StaticInfo>;
     requestNextChunkBlobs(request: ChunkRequest): Promise<ChunkResponse>;
