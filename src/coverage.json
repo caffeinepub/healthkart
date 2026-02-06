@@ -1,0 +1,52 @@
+{
+  "kind": "coverage_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-06T18:58:50.338Z",
+  "sources": {
+    "buildRequest": true,
+    "implementationPlan": true
+  },
+  "requirements": {
+    "total": 2,
+    "implemented": 1,
+    "items": [
+      {
+        "id": "REQ-10",
+        "summary": "Update the frontend export download UX to correctly handle backend export responses and display clear English error messages only when export truly cannot be downloaded.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/lib/projectExportDownload.ts",
+          "frontend/src/pages/ExportPage.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/lib/projectExportDownload.ts",
+          "frontend/src/pages/ExportPage.tsx"
+        ]
+      },
+      {
+        "id": "REQ-9",
+        "summary": "Implement working backend export ZIP endpoints so the frontend Export page can successfully download all project files as a .zip, instead of trapping with errors like \"Project not found\" or \"Chunking is required\".",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      }
+    ]
+  },
+  "changedFiles": [
+    "backend/main.mo",
+    "build-request.json",
+    "feature_evidence.json",
+    "frontend-file-summaries.txt",
+    "frontend-implementation-plan.json",
+    "frontend/src/backend.d.ts",
+    "frontend/src/backend.ts",
+    "frontend/src/declarations/backend.did.d.ts",
+    "frontend/src/declarations/backend.did.js",
+    "frontend/src/lib/projectExportDownload.ts",
+    "frontend/src/pages/ExportPage.tsx",
+    "project_state.json",
+    "scratch/component-selection.json",
+    "spec.md",
+    "spec_vs_diff_report.json"
+  ]
+}

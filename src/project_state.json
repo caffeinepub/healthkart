@@ -1,0 +1,106 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 9,
+  "summary": "Website project named Healthkart; user wants site name to match the domain and requests a single-button download of all project files.",
+  "architectural_notes": [
+    "Site/website name should remain \"Healthkart\" to match the domain healthkart."
+  ],
+  "known_issues": [
+    "Form submissions are not being received/recorded in the connected sheet (form-to-sheet integration may be failing).",
+    "Export/download functionality is failing: UI shows \"export not available\" and the Export/All Export button is not working."
+  ],
+  "isFixRequest": true,
+  "existing_features": [
+    {
+      "id": "feature-set-the-website-brand-name-to-healthkart-everywhere-it-is-shown-to-users-including-the-header-brand-text-footer-brand-text-page-headings-that-reference-the-old-brand-name-and-the-browser-tab-title-html-title",
+      "title": "Set the website/brand name to \"Healthkart\" everywhere it is shown to users, including the header brand text, footer brand text, page headings that reference the old brand name, and the browser tab title (HTML <title>).",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-single-ui-button-that-downloads-an-export-bundle-containing-all-project-files-as-one-zip-archive",
+      "title": "Add a single UI button that downloads an export bundle containing all project files as one ZIP archive.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-replace-the-placeholder-implementation-in-frontend-src-lib-projectexportdownload-ts-with-a-working-download-flow-that-calls-the-backend-zip-export-methods-and-triggers-a-browser-download-of-a-zip-file",
+      "title": "Replace the placeholder implementation in `frontend/src/lib/projectExportDownload.ts` with a working download flow that calls the backend ZIP export methods and triggers a browser download of a `.zip` file.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-the-existing-export-page-download-button-successfully-downloads-the-zip-and-displays-clear-loading-and-error-states-during-the-download-process",
+      "title": "Ensure the existing Export page download button successfully downloads the ZIP and displays clear loading and error states during the download process.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-frontend-contact-submission-ux-contact-page-and-lead-popup-to-show-an-accurate-success-failure-status-for-the-google-sheets-sync-with-user-facing-text-in-english",
+      "title": "Update the frontend contact submission UX (Contact page and lead popup) to show an accurate success/failure status for the Google Sheets sync, with user-facing text in English.",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-frontend-export-download-ux-to-correctly-handle-backend-export-responses-and-display-clear-english-error-messages-only-when-export-truly-cannot-be-downloaded",
+      "title": "Update the frontend export download UX to correctly handle backend export responses and display clear English error messages only when export truly cannot be downloaded.",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Add a single button to download/export all website/project files at once (e.g., as a ZIP).",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Implement backend methods to serve the complete project export ZIP to the frontend, supporting both single-response and chunked download flows.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Fix the backend Google Sheets submission flow so contact form submissions are actually delivered to a Google Sheets-compatible HTTP endpoint, instead of posting to the current docs.google.com spreadsheet URL string.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Add backend diagnostics for the Sheets integration so failures can be inspected without guessing (capture and expose the last Sheets submission attempt result).",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Implement working backend export ZIP endpoints so the frontend Export page can successfully download all project files as a .zip, instead of trapping with errors like \"Project not found\" or \"Chunking is required\".",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "status": "pending"
+    }
+  ],
+  "projectName": "Healthkart",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

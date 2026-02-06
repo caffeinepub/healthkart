@@ -1,0 +1,60 @@
+{
+  "kind": "build_request",
+  "title": "Fix Export: enable project ZIP download (remove 'export not available')",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-9",
+      "text": "Implement working backend export ZIP endpoints so the frontend Export page can successfully download all project files as a .zip, instead of trapping with errors like \"Project not found\" or \"Chunking is required\".",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-6"
+        ],
+        "quotes": [
+          "says export not available\nall export button not working"
+        ]
+      },
+      "acceptanceCriteria": [
+        "backend/main.mo no longer traps in getFullExportZip() and requestNextChunkBlobs() for normal operation",
+        "getFullExportZip() returns a non-empty ZIP Blob when the ZIP can be returned within response limits (or returns a well-formed, intentional error that the frontend can interpret to fall back to chunking)",
+        "requestNextChunkBlobs({currentChunk, chunkSize}) returns deterministic chunks of the same ZIP, and returns isLastChunk=true only when all bytes have been served",
+        "Chunked download can complete end-to-end without throwing \"Project not found. Please report this bug!\"",
+        "The downloaded ZIP can be opened locally and contains project files (non-empty archive)"
+      ]
+    },
+    {
+      "id": "REQ-10",
+      "text": "Update the frontend export download UX to correctly handle backend export responses and display clear English error messages only when export truly cannot be downloaded.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-6"
+        ],
+        "quotes": [
+          "says export not available\nall export button not working"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Clicking \"Download All Files (ZIP)\" on the Export page triggers a browser download of a .zip file when the backend export endpoints are functioning",
+        "If single-call ZIP download fails for size/limits, the UI still successfully downloads via chunked mode (using the existing fallback logic)",
+        "If export is genuinely unavailable due to backend failure, the Export page shows an English error message (no raw traps/opaque messages exposed)",
+        "The loading state (\"Preparing Download...\") is shown during download and is cleared on success/failure"
+      ]
+    }
+  ],
+  "constraints": [
+    "Backend must remain a single Motoko actor in backend/main.mo; do not introduce additional backend services.",
+    "Create/update backend/migration.mo only if persistent state schema changes are required (conditional migration policy).",
+    "Do not edit frontend immutable paths: frontend/src/hooks/useInternetIdentity.ts, frontend/src/hooks/useInternetIdentity.tsx, frontend/src/hooks/useActor.ts, frontend/src/main.tsx, and anything under frontend/src/components/ui.",
+    "Use English for all user-facing text."
+  ],
+  "nonGoals": [
+    "Do not change Google Sheets/contact submission behavior as part of this export fix.",
+    "Do not add new deployment platforms or redesign the Export page beyond what is needed to make download work and error states accurate."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}

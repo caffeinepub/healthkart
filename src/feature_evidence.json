@@ -1,0 +1,25 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-update-the-frontend-export-download-ux-to-correctly-handle-backend-export-responses-and-display-clear-english-error-messages-only-when-export-truly-cannot-be-downloaded",
+      "featureTitle": "Update the frontend export download UX to correctly handle backend export responses and display clear English error messages only when export truly cannot be downloaded.",
+      "files": [
+        "frontend/src/lib/projectExportDownload.ts",
+        "frontend/src/pages/ExportPage.tsx"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "http-outcalls@3.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-10"
+      ],
+      "confidence": "high"
+    }
+  ]
+}

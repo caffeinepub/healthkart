@@ -1,0 +1,29 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Fix Export page ZIP download UX (single-call + chunked fallback with clear errors)",
+  "requirements": [
+    {
+      "id": "REQ-10",
+      "summary": "Update Export page download flow to correctly call backend export methods (including projectId), fall back to chunked mode when needed, and show clear English errors only on genuine failure.",
+      "acceptanceCriteria": [
+        "Clicking \"Download All Files (ZIP)\" on the Export page triggers a browser download of a .zip file when the backend export endpoints are functioning",
+        "If single-call ZIP download fails for size/limits, the UI still successfully downloads via chunked mode (using the existing fallback logic)",
+        "If export is genuinely unavailable due to backend failure, the Export page shows an English error message (no raw traps/opaque messages exposed)",
+        "The loading state (\"Preparing Download...\") is shown during download and is cleared on success/failure"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/lib/projectExportDownload.ts",
+          "operation": "modify",
+          "description": "Update the export downloader to align with the backend interface by requiring a projectId for getFullExportZip(projectId) and requestNextChunkBlobs({ projectId, currentChunk, chunkSize }). Improve error classification so \"size/limits\" failures trigger chunked fallback, while genuine backend failures surface as clear English errors (no raw trap strings). Ensure chunk assembly remains deterministic and that the browser download is triggered with a .zip filename derived from the projectId. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/ExportPage.tsx",
+          "operation": "modify",
+          "description": "Adjust the Export page UX to supply a valid projectId to the download helper (e.g., via a minimal project ID input and/or reading from the URL query string), and ensure the existing loading state and error banner behave correctly: show \"Preparing Download...\" during the full operation, clear it on success/failure, and display only friendly English error messages when export truly cannot be downloaded. Continue using existing shadcn/ui components (e.g., Button, Alert, and Input if added) without modifying anything under frontend/src/components/ui. Verify the component's usage instructions before implementing."
+        }
+      ]
+    }
+  ]
+}

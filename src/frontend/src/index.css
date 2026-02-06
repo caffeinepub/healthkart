@@ -1,0 +1,155 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --radius: 0.625rem;
+        
+        /* Healthcare-inspired color palette - Light mode */
+        --background: 0.99 0 0;
+        --foreground: 0.15 0 0;
+        
+        --card: 1 0 0;
+        --card-foreground: 0.15 0 0;
+        
+        --popover: 1 0 0;
+        --popover-foreground: 0.15 0 0;
+        
+        /* Primary: Calming medical blue */
+        --primary: 0.45 0.15 230;
+        --primary-foreground: 0.99 0 0;
+        
+        /* Secondary: Soft teal */
+        --secondary: 0.92 0.02 200;
+        --secondary-foreground: 0.15 0 0;
+        
+        /* Muted: Light gray-blue */
+        --muted: 0.96 0.01 220;
+        --muted-foreground: 0.50 0.02 220;
+        
+        /* Accent: Healthcare green */
+        --accent: 0.88 0.03 160;
+        --accent-foreground: 0.15 0 0;
+        
+        --destructive: 0.577 0.245 27.325;
+        --destructive-foreground: 0.99 0 0;
+        
+        --border: 0.90 0.01 220;
+        --input: 0.90 0.01 220;
+        --ring: 0.45 0.15 230;
+        
+        /* Custom health colors */
+        --health-primary: 0.45 0.15 230;
+        --health-secondary: 0.70 0.12 200;
+        --health-accent: 0.55 0.15 160;
+        
+        --chart-1: 0.646 0.222 41.116;
+        --chart-2: 0.6 0.118 184.704;
+        --chart-3: 0.398 0.07 227.392;
+        --chart-4: 0.828 0.189 84.429;
+        --chart-5: 0.769 0.188 70.08;
+        
+        --sidebar: 0.99 0 0;
+        --sidebar-foreground: 0.15 0 0;
+        --sidebar-primary: 0.45 0.15 230;
+        --sidebar-primary-foreground: 0.99 0 0;
+        --sidebar-accent: 0.96 0.01 220;
+        --sidebar-accent-foreground: 0.15 0 0;
+        --sidebar-border: 0.90 0.01 220;
+        --sidebar-ring: 0.45 0.15 230;
+    }
+
+    .dark {
+        --background: 0.12 0 0;
+        --foreground: 0.98 0 0;
+        
+        --card: 0.18 0 0;
+        --card-foreground: 0.98 0 0;
+        
+        --popover: 0.15 0 0;
+        --popover-foreground: 0.98 0 0;
+        
+        /* Primary: Bright medical blue for dark mode */
+        --primary: 0.65 0.18 230;
+        --primary-foreground: 0.12 0 0;
+        
+        /* Secondary: Muted teal */
+        --secondary: 0.25 0.03 200;
+        --secondary-foreground: 0.98 0 0;
+        
+        /* Muted: Dark gray-blue */
+        --muted: 0.22 0.02 220;
+        --muted-foreground: 0.65 0.02 220;
+        
+        /* Accent: Soft green */
+        --accent: 0.30 0.05 160;
+        --accent-foreground: 0.98 0 0;
+        
+        --destructive: 0.60 0.22 27;
+        --destructive-foreground: 0.98 0 0;
+        
+        --border: 0.25 0.02 220;
+        --input: 0.25 0.02 220;
+        --ring: 0.65 0.18 230;
+        
+        /* Custom health colors for dark mode */
+        --health-primary: 0.65 0.18 230;
+        --health-secondary: 0.60 0.15 200;
+        --health-accent: 0.60 0.18 160;
+        
+        --chart-1: 0.488 0.243 264.376;
+        --chart-2: 0.696 0.17 162.48;
+        --chart-3: 0.769 0.188 70.08;
+        --chart-4: 0.627 0.265 303.9;
+        --chart-5: 0.645 0.246 16.439;
+        
+        --sidebar: 0.18 0 0;
+        --sidebar-foreground: 0.98 0 0;
+        --sidebar-primary: 0.65 0.18 230;
+        --sidebar-primary-foreground: 0.12 0 0;
+        --sidebar-accent: 0.22 0.02 220;
+        --sidebar-accent-foreground: 0.98 0 0;
+        --sidebar-border: 0.25 0.02 220;
+        --sidebar-ring: 0.65 0.18 230;
+    }
+
+    * {
+        @apply border-border;
+    }
+    
+    body {
+        @apply bg-background text-foreground;
+        font-feature-settings: "rlig" 1, "calt" 1;
+    }
+}
+
+@layer utilities {
+    .text-health-primary {
+        color: oklch(var(--health-primary));
+    }
+    
+    .text-health-secondary {
+        color: oklch(var(--health-secondary));
+    }
+    
+    .text-health-accent {
+        color: oklch(var(--health-accent));
+    }
+    
+    .bg-health-primary {
+        background-color: oklch(var(--health-primary));
+    }
+    
+    .bg-health-secondary {
+        background-color: oklch(var(--health-secondary));
+    }
+    
+    .bg-health-accent {
+        background-color: oklch(var(--health-accent));
+    }
+    
+    .border-health-primary {
+        border-color: oklch(var(--health-primary));
+    }
+}

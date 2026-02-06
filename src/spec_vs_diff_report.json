@@ -1,0 +1,41 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-06T18:58:50.335Z",
+  "summary": "Frontend export download flow and Export page UX were updated to attempt single-call ZIP download and fall back to chunked download with clearer English errors and a downloading state. However, the diff does not show the required backend ZIP export endpoints being implemented or fixed; backend/main.mo changes shown are largely unrelated (e.g., Google Sheets diagnostics state) and the export endpoint behavior cannot be verified from the truncated diff.",
+  "missing_requirements": [
+    {
+      "id": "REQ-9",
+      "requirement": "Implement working backend export ZIP endpoints so the frontend Export page can successfully download all project files as a .zip, including deterministic chunking and no traps in getFullExportZip() / requestNextChunkBlobs() during normal operation.",
+      "reason": "The provided backend/main.mo diff content is truncated and does not include any implementation or fixes for getFullExportZip() or requestNextChunkBlobs(); there is no visible evidence that traps were removed, that a ZIP is generated/returned, or that deterministic chunking over the same ZIP is implemented.",
+      "evidence": [
+        "backend/main.mo (truncated; no getFullExportZip/requestNextChunkBlobs shown)"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "Added/updated Google Sheets integration diagnostics state and endpoint (getSheetsIntegrationDiagnostics, lastSheetsSubmissionResponse/Request).",
+      "reason": "The BuildRequest explicitly states a non-goal: do not change Google Sheets/contact submission behavior as part of this export fix. The diff shows new diagnostics fields and a query method related to Sheets integration, which is outside REQ-9/REQ-10.",
+      "evidence": [
+        "backend/main.mo (shows lastSheetsSubmissionResponse/lastSheetsSubmissionRequest and getSheetsIntegrationDiagnostics())",
+        "frontend-file-summaries.txt (mentions new hook for retrieving Sheets integration diagnostics)"
+      ]
+    },
+    {
+      "description": "Updated project metadata/state tracking (project_state.json) unrelated to implementing backend endpoints or frontend export UX behavior.",
+      "reason": "Not requested by REQ-9/REQ-10; appears to be internal bookkeeping rather than required export functionality.",
+      "evidence": [
+        "project_state.json"
+      ]
+    }
+  ],
+  "confidence": 0.62,
+  "changed_files": [
+    "backend/main.mo",
+    "frontend-file-summaries.txt",
+    "frontend/src/lib/projectExportDownload.ts",
+    "frontend/src/pages/ExportPage.tsx",
+    "project_state.json"
+  ]
+}
